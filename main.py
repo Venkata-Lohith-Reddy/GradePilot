@@ -4,7 +4,7 @@ import flet as ft
 
 # ==========================================
 # GRADEPILOT - MODERN STUDENT DASHBOARD
-# Version 2.0
+# Version 3.0 - Dynamic Dashboard
 # ==========================================
 
 
@@ -21,10 +21,41 @@ def main(page: ft.Page):
     page.scroll = ft.ScrollMode.AUTO
 
     # --------------------------------------
-    # 2. REUSABLE STATISTICS CARD
+    # 2. DYNAMIC STATISTICS VALUES
     # --------------------------------------
 
-    def create_stat_card(icon, heading, value, description, color):
+    target_stat_value = ft.Text(
+        "Not set",
+        size=27,
+        weight=ft.FontWeight.BOLD,
+        color="#172554",
+    )
+
+    subjects_stat_value = ft.Text(
+        "0",
+        size=27,
+        weight=ft.FontWeight.BOLD,
+        color="#172554",
+    )
+
+    credits_stat_value = ft.Text(
+        "0",
+        size=27,
+        weight=ft.FontWeight.BOLD,
+        color="#172554",
+    )
+
+    # --------------------------------------
+    # 3. REUSABLE STATISTICS CARD
+    # --------------------------------------
+
+    def create_stat_card(
+        icon,
+        heading,
+        value_control,
+        description,
+        color,
+    ):
 
         return ft.Container(
             expand=True,
@@ -48,12 +79,7 @@ def main(page: ft.Page):
                         color="#64748B",
                     ),
 
-                    ft.Text(
-                        value,
-                        size=27,
-                        weight=ft.FontWeight.BOLD,
-                        color="#172554",
-                    ),
+                    value_control,
 
                     ft.Text(
                         description,
@@ -65,7 +91,7 @@ def main(page: ft.Page):
         )
 
     # --------------------------------------
-    # 3. TARGET SGPA INPUT AND RESULT
+    # 4. TARGET SGPA INPUT AND RESULT
     # --------------------------------------
 
     target_result = ft.Text(
@@ -106,6 +132,10 @@ def main(page: ft.Page):
 
                 target_result.color = "#15803D"
 
+                # Update the dashboard statistics card
+
+                target_stat_value.value = f"{target:.2f}"
+
         except (ValueError, TypeError):
 
             target_result.value = (
@@ -121,7 +151,7 @@ def main(page: ft.Page):
     target_input.on_submit = save_target
 
     # --------------------------------------
-    # 4. HEADER
+    # 5. HEADER
     # --------------------------------------
 
     header = ft.Row(
@@ -157,7 +187,7 @@ def main(page: ft.Page):
     )
 
     # --------------------------------------
-    # 5. WELCOME SECTION
+    # 6. WELCOME SECTION
     # --------------------------------------
 
     welcome_section = ft.Column(
@@ -181,7 +211,7 @@ def main(page: ft.Page):
     )
 
     # --------------------------------------
-    # 6. STATISTICS CARDS
+    # 7. STATISTICS CARDS
     # --------------------------------------
 
     statistics = ft.Row(
@@ -192,7 +222,7 @@ def main(page: ft.Page):
             create_stat_card(
                 ft.Icons.TRACK_CHANGES,
                 "Target SGPA",
-                "Not set",
+                target_stat_value,
                 "Your semester goal",
                 "#2563EB",
             ),
@@ -200,7 +230,7 @@ def main(page: ft.Page):
             create_stat_card(
                 ft.Icons.BOOK,
                 "Total Subjects",
-                "0",
+                subjects_stat_value,
                 "Subjects added",
                 "#0891B2",
             ),
@@ -208,7 +238,7 @@ def main(page: ft.Page):
             create_stat_card(
                 ft.Icons.STAR,
                 "Total Credits",
-                "0",
+                credits_stat_value,
                 "Semester credits",
                 "#D97706",
             ),
@@ -216,7 +246,7 @@ def main(page: ft.Page):
     )
 
     # --------------------------------------
-    # 7. TARGET SGPA SECTION
+    # 8. TARGET SGPA SECTION
     # --------------------------------------
 
     target_section = ft.Container(
@@ -264,7 +294,7 @@ def main(page: ft.Page):
     )
 
     # --------------------------------------
-    # 8. QUICK START SECTION
+    # 9. QUICK START SECTION
     # --------------------------------------
 
     quick_start = ft.Container(
@@ -314,7 +344,7 @@ def main(page: ft.Page):
     )
 
     # --------------------------------------
-    # 9. ADD EVERYTHING TO THE PAGE
+    # 10. ADD EVERYTHING TO THE PAGE
     # --------------------------------------
 
     page.add(
