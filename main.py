@@ -2,82 +2,266 @@
 import flet as ft
 
 
+# GradePilot - Dashboard Version 1
+
 def main(page: ft.Page):
-    # Window settings
-    page.title = "GradePilot"
+
+    # ---------------- PAGE SETTINGS ----------------
+
+    page.title = "GradePilot | Student Dashboard"
     page.theme_mode = ft.ThemeMode.LIGHT
-    page.padding = 30
+    page.bgcolor = "#F5F7FB"
+    page.padding = 25
     page.scroll = ft.ScrollMode.AUTO
-    page.bgcolor = ft.Colors.GREY_50
 
-    # Heading
-    title = ft.Text(
-        "GradePilot 🎓",
-        size=32,
-        weight=ft.FontWeight.BOLD,
-        color=ft.Colors.BLUE_900,
+    # ---------------- REUSABLE STAT CARD ----------------
+
+    def create_stat_card(icon, heading, value, description, color):
+
+        return ft.Container(
+            expand=True,
+            padding=20,
+            bgcolor="#FFFFFF",
+            border_radius=16,
+            content=ft.Column(
+                spacing=10,
+                controls=[
+                    ft.Icon(
+                        icon,
+                        color=color,
+                        size=28,
+                    ),
+                    ft.Text(
+                        heading,
+                        size=14,
+                        color="#64748B",
+                    ),
+                    ft.Text(
+                        value,
+                        size=27,
+                        weight=ft.FontWeight.BOLD,
+                        color="#172554",
+                    ),
+                    ft.Text(
+                        description,
+                        size=12,
+                        color="#94A3B8",
+                    ),
+                ],
+            ),
+        )
+
+    # ---------------- HEADER ----------------
+
+    header = ft.Row(
+        alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+        controls=[
+            ft.Row(
+                spacing=10,
+                controls=[
+                    ft.Icon(
+                        ft.Icons.SCHOOL,
+                        color="#2563EB",
+                        size=32,
+                    ),
+                    ft.Text(
+                        "GradePilot",
+                        size=25,
+                        weight=ft.FontWeight.BOLD,
+                        color="#172554",
+                    ),
+                ],
+            ),
+            ft.Text(
+                "Student Portal",
+                size=14,
+                color="#64748B",
+            ),
+        ],
     )
 
-    subtitle = ft.Text(
-        "Plan your semester. Achieve your target.",
-        size=15,
-        color=ft.Colors.GREY_700,
+    # ---------------- WELCOME SECTION ----------------
+
+    welcome_section = ft.Column(
+        spacing=8,
+        controls=[
+            ft.Text(
+                "Welcome back, Student! 👋",
+                size=27,
+                weight=ft.FontWeight.BOLD,
+                color="#0F172A",
+            ),
+            ft.Text(
+                "Plan your semester. Achieve your target.",
+                size=15,
+                color="#64748B",
+            ),
+        ],
     )
 
-    # SGPA input
+    # ---------------- STATISTICS CARDS ----------------
+
+    statistics = ft.Row(
+        spacing=15,
+        controls=[
+            create_stat_card(
+                ft.Icons.TRACK_CHANGES,
+                "Target SGPA",
+                "Not set",
+                "Your semester goal",
+                "#2563EB",
+            ),
+            create_stat_card(
+                ft.Icons.BOOK,
+                "Total Subjects",
+                "0",
+                "Subjects added",
+                "#0891B2",
+            ),
+            create_stat_card(
+                ft.Icons.STAR,
+                "Total Credits",
+                "0",
+                "Semester credits",
+                "#D97706",
+            ),
+        ],
+    )
+
+    # ---------------- TARGET SGPA SECTION ----------------
+
     target_input = ft.TextField(
-        label="Target SGPA",
+        label="Enter your target SGPA",
         hint_text="Example: 9.0",
-        width=300,
+        width=280,
         keyboard_type=ft.KeyboardType.NUMBER,
+        border_radius=10,
     )
 
-    result = ft.Text(
-        "Your prediction will appear here.",
-        size=16,
+    target_result = ft.Text(
+        "Your target SGPA has not been set.",
+        color="#64748B",
+        size=14,
     )
 
-    # Button functionality
-    def calculate_target(e):
+    def save_target(e):
+
         try:
             target = float(target_input.value)
 
             if not 0 <= target <= 10:
-                result.value = "Please enter an SGPA between 0 and 10."
-            else:
-                result.value = (
-                    f"Your target SGPA is {target:.2f}.\n"
-                    "Next, let's add your subjects!"
+                target_result.value = (
+                    "Please enter an SGPA between 0 and 10."
                 )
+                target_result.color = "#DC2626"
+
+            else:
+                target_result.value = (
+                    f"Your target SGPA is set to {target:.2f}!"
+                )
+                target_result.color = "#15803D"
 
         except (ValueError, TypeError):
-            result.value = "Please enter a valid SGPA."
+            target_result.value = "Please enter a valid number."
+            target_result.color = "#DC2626"
 
-    calculate_button = ft.Button(
-        content="Start Prediction",
-        on_click=calculate_target,
+        page.update()
+
+    target_section = ft.Container(
+        bgcolor="#FFFFFF",
+        border_radius=16,
+        padding=22,
+        content=ft.Column(
+            spacing=15,
+            controls=[
+                ft.Text(
+                    "Set Your Academic Goal 🎯",
+                    size=20,
+                    weight=ft.FontWeight.BOLD,
+                    color="#172554",
+                ),
+                ft.Text(
+                    "What SGPA do you want to achieve this semester?",
+                    size=14,
+                    color="#64748B",
+                ),
+                ft.Row(
+                    wrap=True,
+                    spacing=12,
+                    controls=[
+                        target_input,
+                        ft.Button(
+                            content="Save Target",
+                            icon=ft.Icons.SAVE,
+                            on_click=save_target,
+                        ),
+                    ],
+                ),
+                target_result,
+            ],
+        ),
     )
 
-    # Display everything
-    page.add(
-        ft.Column(
+    # ---------------- QUICK START SECTION ----------------
+
+    quick_start = ft.Container(
+        bgcolor="#FFFFFF",
+        border_radius=16,
+        padding=22,
+        content=ft.Column(
+            spacing=12,
             controls=[
-                title,
-                subtitle,
-                ft.Divider(),
                 ft.Text(
-                    "Welcome, Student!",
-                    size=23,
+                    "Get Started",
+                    size=20,
                     weight=ft.FontWeight.BOLD,
+                    color="#172554",
                 ),
-                ft.Text("What SGPA do you want to achieve?"),
-                target_input,
-                calculate_button,
-                result,
+                ft.Text(
+                    "Your academic dashboard is ready. "
+                    "Next, add your subjects and internal marks.",
+                    size=14,
+                    color="#64748B",
+                ),
+                ft.Row(
+                    spacing=10,
+                    controls=[
+                        ft.Icon(
+                            ft.Icons.ADD_CIRCLE_OUTLINE,
+                            color="#2563EB",
+                            size=25,
+                        ),
+                        ft.Text(
+                            "Subject management coming next!",
+                            color="#2563EB",
+                            weight=ft.FontWeight.BOLD,
+                        ),
+                    ],
+                ),
             ],
-            spacing=18,
+        ),
+    )
+
+    # ---------------- ADD COMPONENTS TO PAGE ----------------
+
+    page.add(
+        ft.Container(
+            width=1100,
+            content=ft.Column(
+                spacing=25,
+                controls=[
+                    header,
+                    ft.Divider(color="#E2E8F0"),
+                    welcome_section,
+                    statistics,
+                    target_section,
+                    quick_start,
+                ],
+            ),
         )
     )
 
+
+# Start application
 
 ft.run(main)
